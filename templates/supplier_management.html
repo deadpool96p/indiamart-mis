@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Supplier Management Dashboard</h2>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-header">Total Complaints</div>
+            <div class="card-body"><h3>{{ total_complaints }}</h3></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Suppliers by Status</div>
+            <div class="card-body">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Suppliers by Region</div>
+            <div class="card-body">
+                <canvas id="regionChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">Top 10 Active Suppliers (by rating)</div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead><tr><th>Company</th><th>Region</th><th>Rating</th><th>Complaints</th></tr></thead>
+                    <tbody>
+                    {% for s in top_suppliers %}
+                    <tr><td>{{ s.company_name }}</td><td>{{ s.region }}</td><td>{{ s.rating }}</td><td>{{ s.complaints }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="status-data" type="application/json">
+{
+    "labels": [{% for status, count in status_counts %}"{{ status }}",{% endfor %}],
+    "values": [{% for status, count in status_counts %}{{ count }},{% endfor %}]
+}
+</script>
+<script id="region-data" type="application/json">
+{
+    "labels": [{% for region, count in region_counts %}"{{ region }}",{% endfor %}],
+    "values": [{% for region, count in region_counts %}{{ count }},{% endfor %}]
+}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const statusData = JSON.parse(document.getElementById('status-data').textContent);
+    new Chart(document.getElementById('statusChart'), {
+        type: 'pie',
+        data: {
+            labels: statusData.labels,
+            datasets: [{
+                data: statusData.values,
+                backgroundColor: ['#28a745', '#dc3545', '#ffc107']
+            }]
+        }
+    });
+    const regionData = JSON.parse(document.getElementById('region-data').textContent);
+    new Chart(document.getElementById('regionChart'), {
+        type: 'bar',
+        data: {
+            labels: regionData.labels,
+            datasets: [{
+                label: 'Suppliers',
+                data: regionData.values,
+                backgroundColor: '#007bff'
+            }]
+        }
+    });
+});
+</script>
+{% endblock %}

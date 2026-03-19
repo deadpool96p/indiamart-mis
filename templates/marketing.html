@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Marketing MIS Dashboard</h2>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-header">Cost per Lead</div>
+            <div class="card-body"><h3>₹{{ cost_per_lead }}</h3></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Leads by Source</div>
+            <div class="card-body">
+                <canvas id="sourceChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Conversion Rate by Source</div>
+            <div class="card-body">
+                <canvas id="conversionChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="source-data" type="application/json">
+{
+    "labels": [{% for src, count in source_counts %}"{{ src }}",{% endfor %}],
+    "values": [{% for src, count in source_counts %}{{ count }},{% endfor %}]
+}
+</script>
+<script id="conversion-data" type="application/json">
+{
+    "labels": [{% for item in conversion_by_source %}"{{ item.source }}",{% endfor %}],
+    "rates": [{% for item in conversion_by_source %}{{ item.rate }},{% endfor %}]
+}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const srcData = JSON.parse(document.getElementById('source-data').textContent);
+    new Chart(document.getElementById('sourceChart'), {
+        type: 'doughnut',
+        data: {
+            labels: srcData.labels,
+            datasets: [{
+                data: srcData.values,
+                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
+            }]
+        }
+    });
+    const convData = JSON.parse(document.getElementById('conversion-data').textContent);
+    new Chart(document.getElementById('conversionChart'), {
+        type: 'bar',
+        data: {
+            labels: convData.labels,
+            datasets: [{
+                label: 'Conversion Rate (%)',
+                data: convData.rates,
+                backgroundColor: '#36A2EB'
+            }]
+        }
+    });
+});
+</script>
+{% endblock %}

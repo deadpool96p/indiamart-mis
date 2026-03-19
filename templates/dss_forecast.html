@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Decision Support System - Revenue Forecast</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Last 6 Months Revenue</div>
+            <div class="card-body">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card text-white bg-primary">
+            <div class="card-header">Next Month Forecast (3-Month Moving Average)</div>
+            <div class="card-body"><h2>₹{{ forecast }}</h2></div>
+        </div>
+    </div>
+</div>
+
+<script id="forecast-data" type="application/json">
+{
+    "months": {{ months|tojson|safe }},
+    "revenues": {{ revenues|tojson|safe }}
+}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const data = JSON.parse(document.getElementById('forecast-data').textContent);
+    new Chart(document.getElementById('revenueChart'), {
+        type: 'bar',
+        data: {
+            labels: data.months,
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: data.revenues,
+                backgroundColor: '#36A2EB'
+            }]
+        }
+    });
+});
+</script>
+{% endblock %}

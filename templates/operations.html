@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Operations & Technology Dashboard</h2>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-header">Avg Uptime (30d)</div>
+            <div class="card-body"><h3>{{ avg_uptime }}%</h3></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-header">Avg Response (ms)</div>
+            <div class="card-body"><h3>{{ avg_response }} ms</h3></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-danger mb-3">
+            <div class="card-header">Total Incidents (30d)</div>
+            <div class="card-body"><h3>{{ total_incidents }}</h3></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">Daily Uptime & Response (Last 7 days)</div>
+            <div class="card-body">
+                <canvas id="opsChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JSON data block for Chart.js -->
+<script id="ops-data" type="application/json">
+{
+    "dates": {{ dates|tojson|safe }},
+    "uptime": {{ uptime|tojson|safe }},
+    "response": {{ response|tojson|safe }}
+}
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const opsData = JSON.parse(document.getElementById('ops-data').textContent);
+    const ctx = document.getElementById('opsChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: opsData.dates,
+            datasets: [
+                {
+                    label: 'Uptime %',
+                    data: opsData.uptime,
+                    borderColor: 'green',
+                    backgroundColor: 'transparent',
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'Response (ms)',
+                    data: opsData.response,
+                    borderColor: 'blue',
+                    backgroundColor: 'transparent',
+                    yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    type: 'linear',
+                    position: 'left',
+                    title: { display: true, text: 'Uptime %' }
+                },
+                y1: {
+                    type: 'linear',
+                    position: 'right',
+                    title: { display: true, text: 'Response (ms)' },
+                    grid: { drawOnChartArea: false }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

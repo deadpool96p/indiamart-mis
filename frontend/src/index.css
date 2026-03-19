@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gray-50 transition-colors duration-200;
+  }
+  
+  body.dark {
+    @apply bg-[#1a202c] text-[#e2e8f0];
+  }
+
+  body.theme-highcontrast {
+    @apply bg-black text-[#FFFF00];
+  }
+
+  body.theme-highcontrast * {
+    border-color: #FFFF00 !important;
+  }
+
+  body.theme-highcontrast .bg-white,
+  body.theme-highcontrast .bg-gray-800,
+  body.theme-highcontrast .bg-gray-50,
+  body.theme-highcontrast .bg-indigo-600 {
+    background-color: #000000 !important;
+    color: #FFFF00 !important;
+  }
+
+  body.theme-highcontrast .text-gray-900,
+  body.theme-highcontrast .text-gray-800,
+  body.theme-highcontrast .text-gray-700,
+  body.theme-highcontrast .text-gray-600,
+  body.theme-highcontrast .text-gray-500,
+  body.theme-highcontrast .text-gray-400,
+  body.theme-highcontrast .text-white {
+    color: #FFFF00 !important;
+  }
+
+  body.theme-highcontrast button {
+    background-color: #FFFF00 !important;
+    color: #000000 !important;
+    border: 2px solid #FFFF00 !important;
+    font-weight: bold;
+  }
+
+  /* Ocean Breeze */
+  body.theme-ocean { @apply bg-[#f0f9ff] text-[#0f172a]; }
+  body.theme-ocean .bg-white { @apply border border-[#bae6fd]; }
+  body.theme-ocean .text-gray-900 { @apply text-[#0284c7] !important; }
+  body.theme-ocean .text-gray-800 { @apply text-[#0369a1] !important; }
+  body.theme-ocean .text-gray-500 { @apply text-[#0284c7] !important; }
+  body.theme-ocean .bg-indigo-600 { @apply bg-[#0ea5e9] text-white !important; }
+  body.theme-ocean .bg-indigo-50 { @apply bg-[#e0f2fe] !important; }
+  body.theme-ocean .hover\:bg-indigo-700:hover { @apply bg-[#0284c7] !important; }
+  body.theme-ocean .bg-gray-50 { @apply bg-[#e0f2fe] !important; }
+
+  /* Forest Glade */
+  body.theme-forest { @apply bg-[#f0fdf4] text-[#14532d]; }
+  body.theme-forest .bg-white { @apply border border-[#bbf7d0]; }
+  body.theme-forest .text-gray-900 { @apply text-[#16a34a] !important; }
+  body.theme-forest .text-gray-800 { @apply text-[#15803d] !important; }
+  body.theme-forest .text-gray-500 { @apply text-[#16a34a] !important; }
+  body.theme-forest .bg-indigo-600 { @apply bg-[#16a34a] text-white !important; }
+  body.theme-forest .bg-indigo-50 { @apply bg-[#dcfce7] !important; }
+  body.theme-forest .hover\:bg-indigo-700:hover { @apply bg-[#15803d] !important; }
+  body.theme-forest .bg-gray-50 { @apply bg-[#dcfce7] !important; }
+
+  /* Sunset Warm */
+  body.theme-sunset { @apply bg-[#fffbeb] text-[#78350f]; }
+  body.theme-sunset .bg-white { @apply border border-[#fde68a]; }
+  body.theme-sunset .text-gray-900 { @apply text-[#f59e0b] !important; }
+  body.theme-sunset .text-gray-800 { @apply text-[#b45309] !important; }
+  body.theme-sunset .text-gray-500 { @apply text-[#d97706] !important; }
+  body.theme-sunset .bg-indigo-600 { @apply bg-[#f59e0b] text-white !important; }
+  body.theme-sunset .bg-indigo-50 { @apply bg-[#fef3c7] !important; }
+  body.theme-sunset .hover\:bg-indigo-700:hover { @apply bg-[#d97706] !important; }
+  body.theme-sunset .bg-gray-50 { @apply bg-[#fef3c7] !important; }
+
+  /* Lavender Mist */
+  body.theme-lavender { @apply bg-[#faf5ff] text-[#4c1d95]; }
+  body.theme-lavender .bg-white { @apply border border-[#e9d5ff]; }
+  body.theme-lavender .text-gray-900 { @apply text-[#8b5cf6] !important; }
+  body.theme-lavender .text-gray-800 { @apply text-[#6d28d9] !important; }
+  body.theme-lavender .text-gray-500 { @apply text-[#7c3aed] !important; }
+  body.theme-lavender .bg-indigo-600 { @apply bg-[#8b5cf6] text-white !important; }
+  body.theme-lavender .bg-indigo-50 { @apply bg-[#f3e8ff] !important; }
+  body.theme-lavender .hover\:bg-indigo-700:hover { @apply bg-[#7c3aed] !important; }
+  body.theme-lavender .bg-gray-50 { @apply bg-[#f3e8ff] !important; }
+}
+
+@layer components {
+  .nav-link {
+    @apply transition-all duration-300;
+  }
+  .nav-link:hover {
+    background-color: rgba(91, 140, 255, 0.1);
+  }
+  body.dark .nav-link:hover {
+    background-color: rgba(255,255,255,0.1);
+  }
+  .chart-container {
+    @apply relative h-[220px];
+  }
+}
+
+.fade-in { opacity: 0; transform: translateY(15px); animation: fadeIn 250ms forwards ease-out; }
+.fade-out { opacity: 1; animation: fadeOut 200ms forwards ease-in; }
+
+@keyframes fadeIn {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeOut {
+    to { opacity: 0; transform: translateY(15px); }
+}
+
+.toast-container {
+    @apply fixed top-5 right-5 z-50 space-y-2;
+}
+
+.toast {
+    @apply min-w-[220px] px-4 py-3 rounded-lg shadow-[0_10px_25px_rgba(0,0,0,0.18)] backdrop-blur-md border border-[rgba(255,255,255,0.15)];
+}

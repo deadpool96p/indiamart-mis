@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Add New Lead</h2>
+<div class="row">
+    <div class="col-md-6">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+                {{ form.buyer_name.label(class="form-label") }}
+                {{ form.buyer_name(class="form-control") }}
+            </div>
+            <div class="mb-3">
+                {{ form.buyer_contact.label(class="form-label") }}
+                {{ form.buyer_contact(class="form-control") }}
+            </div>
+            <div class="mb-3">
+                {{ form.source.label(class="form-label") }}
+                {{ form.source(class="form-select") }}
+            </div>
+            <div class="mb-3">
+                {{ form.campaign.label(class="form-label") }}
+                {{ form.campaign(class="form-control") }}
+            </div>
+            <div class="mb-3 form-check">
+                {{ form.converted(class="form-check-input") }}
+                {{ form.converted.label(class="form-check-label") }}
+            </div>
+            {{ form.submit(class="btn btn-primary") }}
+        </form>
+    </div>
+</div>
+{% endblock %}

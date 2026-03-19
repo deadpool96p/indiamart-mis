@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Tactical Dashboard (Monthly)</h2>
+
+<!-- Top KPI cards -->
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Revenue this month</div>
+            <div class="card-body"><h3>₹{{ data.monthly_revenue }}</h3></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Leads this month</div>
+            <div class="card-body"><h3>{{ data.leads_month }}</h3></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Conversion Rate</div>
+            <div class="card-body"><h3>{{ data.conversion_rate }}%</h3></div>
+        </div>
+    </div>
+</div>
+
+<!-- Supplier status and resolution time -->
+<div class="row mt-3">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header">Active Suppliers</div>
+            <div class="card-body"><h4>{{ data.active_suppliers }}</h4></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header">Inactive Suppliers</div>
+            <div class="card-body"><h4>{{ data.inactive_suppliers }}</h4></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header">Churned Suppliers</div>
+            <div class="card-body"><h4>{{ data.churned_suppliers }}</h4></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header">Avg Resolution (hrs)</div>
+            <div class="card-body"><h4>{{ data.avg_resolution_hours }}</h4></div>
+        </div>
+    </div>
+</div>
+
+<!-- Multi‑line chart -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">Monthly Activity Trends</div>
+            <div class="card-body">
+                <canvas id="activityChart" width="800" height="400"></canvas>
+                <div class="mt-3 text-center">
+                    <span class="badge bg-danger me-2">Add Lead</span>
+                    <span class="badge bg-primary me-2">Add Supplier</span>
+                    <span class="badge bg-success me-2">Add Subscription</span>
+                    <span class="badge bg-secondary me-2">Add Ticket</span>
+                    <span class="badge bg-info text-dark">Add Expense</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JSON data block for Chart.js -->
+<script id="chart-data-tactical" type="application/json">
+{
+    "months": {{ months|tojson|safe }},
+    "leads": {{ lead_counts|tojson|safe }},
+    "suppliers": {{ supplier_counts|tojson|safe }},
+    "subscriptions": {{ subscription_counts|tojson|safe }},
+    "tickets": {{ ticket_counts|tojson|safe }},
+    "expenses": {{ expense_counts|tojson|safe }}
+}
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const data = JSON.parse(document.getElementById('chart-data-tactical').textContent);
+    const ctx = document.getElementById('activityChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.months,
+            datasets: [
+                {
+                    label: 'Add Lead',
+                    data: data.leads,
+                    borderColor: 'red',
+                    backgroundColor: 'transparent',
+                    tension: 0.1
+                },
+                {
+                    label: 'Add Supplier',
+                    data: data.suppliers,
+                    borderColor: 'blue',
+                    backgroundColor: 'transparent',
+                    tension: 0.1
+                },
+                {
+                    label: 'Add Subscription',
+                    data: data.subscriptions,
+                    borderColor: 'green',
+                    backgroundColor: 'transparent',
+                    tension: 0.1
+                },
+                {
+                    label: 'Add Ticket',
+                    data: data.tickets,
+                    borderColor: 'purple',
+                    backgroundColor: 'transparent',
+                    tension: 0.1
+                },
+                {
+                    label: 'Add Expense',
+                    data: data.expenses,
+                    borderColor: 'orange',
+                    backgroundColor: 'transparent',
+                    tension: 0.1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }  // we use badges instead
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

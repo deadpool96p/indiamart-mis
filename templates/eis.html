@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Executive Information System</h2>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card text-white bg-danger mb-3">
+            <div class="card-header">YTD Revenue</div>
+            <div class="card-body"><h3>₹{{ data.ytd_revenue }}</h3></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-dark mb-3">
+            <div class="card-header">Active Suppliers</div>
+            <div class="card-body"><h3>{{ data.total_active_suppliers }}</h3></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-secondary mb-3">
+            <div class="card-header">Market Share</div>
+            <div class="card-body"><h3>{{ data.market_share }}%</h3></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">Growth (YoY)</div>
+            <div class="card-body"><h3>{{ data.growth }}%</h3></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Revenue Trend (Yearly)</div>
+            <div class="card-body">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Market Share Trend (Dummy)</div>
+            <div class="card-body">
+                <canvas id="marketChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="revenue-data" type="application/json">
+{
+    "years": {{ years|tojson|safe }},
+    "revenues": {{ revenues|tojson|safe }}
+}
+</script>
+<script id="market-data" type="application/json">
+{
+    "years": {{ years|tojson|safe }},
+    "trend": {{ market_trend|tojson|safe }}
+}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const revData = JSON.parse(document.getElementById('revenue-data').textContent);
+    new Chart(document.getElementById('revenueChart'), {
+        type: 'line',
+        data: {
+            labels: revData.years,
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: revData.revenues,
+                borderColor: '#36A2EB',
+                fill: false
+            }]
+        }
+    });
+    const marketData = JSON.parse(document.getElementById('market-data').textContent);
+    new Chart(document.getElementById('marketChart'), {
+        type: 'line',
+        data: {
+            labels: marketData.years,
+            datasets: [{
+                label: 'Market Share %',
+                data: marketData.trend,
+                borderColor: '#FF6384',
+                fill: false
+            }]
+        }
+    });
+});
+</script>
+{% endblock %}

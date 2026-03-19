@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IndiaMART MIS</title>
+    <meta name="user-role" content="{{ current_user.role if current_user.is_authenticated else 'viewer' }}">
+    <meta name="user-username" content="{{ current_user.username if current_user.is_authenticated else '' }}">
+    <!-- Tailwind CSS -->
+    <script>window.__IS_SPA__ = false;</script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .nav-link { transition: all 0.3s ease; }
+        .nav-link:hover { background-color: rgba(91, 140, 255, 0.1); }
+        .chart-container { position: relative; height: 220px; }
+        /* Dark mode styles */
+        body.dark { background-color: #1a202c; color: #e2e8f0; }
+        body.dark .bg-white { background-color: #2d3748; }
+        body.dark .text-gray-800 { color: #f7fafc; }
+        body.dark .text-gray-600 { color: #cbd5e0; }
+        body.dark .border-gray-300 { border-color: #4a5568; }
+        body.dark .bg-gray-50 { background-color: #2d3748; }
+        body.dark .bg-gray-100 { background-color: #2d3748; }
+        body.dark .text-gray-700 { color: #e2e8f0; }
+        body.dark .shadow-md { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.5); }
+        body.dark .nav-link:hover { background-color: rgba(255,255,255,0.1); }
+        body.dark .bg-indiamart-blue { background-color: #2E3192; }
+        body.dark .bg-indiamart-blue:hover { background-color: #1E2170; }
+
+        /* Page transitions */
+        .fade-in { opacity: 0; transform: translateY(15px); animation: fadeIn 250ms forwards ease-out; }
+        .fade-out { opacity: 1; animation: fadeOut 200ms forwards ease-in; }
+
+        @keyframes fadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateY(15px); }
+        }
+
+        /* Toast notifications */
+        .toast {
+            min-width: 220px;
+            padding: 12px 16px;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        /* Confirmation modal */
+        .modal-backdrop { background-color: rgba(0,0,0,0.55); }
+    </style>
+</head>
+<body class="bg-gray-50 transition-colors duration-200">
+    <script>
+        (function() {
+            try {
+                const theme = localStorage.getItem('theme') || 'default';
+                if (theme === 'highcontrast') {
+                    document.body.classList.add('theme-highcontrast');
+                } else if (theme === 'dark') {
+                    document.body.classList.add('dark');
+                }
+                const darkMode = localStorage.getItem('darkMode') === 'true';
+                if (darkMode) {
+                    document.body.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <nav class="bg-white shadow-md sticky top-0 z-50 transition-colors duration-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="IndiaMART Logo" class="w-10 h-10 mr-3 rounded-full">
+                    <span class="text-xl font-bold text-gray-800">IndiaMART MIS</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleDarkMode()" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+                        <span id="darkModeIcon">🌙</span>
+                    </button>
+                    {% if current_user.is_authenticated %}
+                    <div class="flex items-center space-x-2">
+                        <img src="{{ url_for('static', filename='images/' + (current_user.profile_image or 'avatars/default-avatar.svg')) }}" alt="Avatar" class="w-10 h-10 rounded-full border border-gray-200 dark:border-gray-600">
+                        <div class="text-sm text-gray-600 dark:text-gray-300">
+                            <div class="font-semibold">{{ current_user.full_name or current_user.username }}</div>
+                            <div class="text-xs">{{ current_user.role | capitalize }}</div>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('profile') }}" class="px-3 py-2 bg-indigo-500 text-white rounded-lg text-sm font-medium hover:bg-indigo-600">Profile</a>
+                    {% if current_user.role == 'admin' %}
+                        <a href="{{ url_for('admin_users') }}" class="px-3 py-2 bg-green-500 text-white rounded-lg text-sm font-medium hover:bg-green-600">Users</a>
+                    {% endif %}
+                    <a href="{{ url_for('logout') }}" class="px-4 py-2 bg-red-500 text-white rounded-lg text-sm font-medium hover:bg-red-600">Logout</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex">
+        <!-- Sidebar (desktop) -->
+        <aside class="w-64 bg-white dark:bg-black shadow-lg min-h-screen hidden lg:block transition-colors duration-200">
+            <div class="p-4">
+                <div class="space-y-2">
+                    <div class="mb-4">
+                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider px-3 mb-2 dark:text-gray-300">Dashboards</h3>
+                        <button onclick="navigateTo('home')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white font-medium hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">📊 Home</button>
+                        <button onclick="navigateTo('operational')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">⚡ Operational</button>
+                        <button onclick="navigateTo('tactical')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">📈 Tactical</button>
+                        <button onclick="navigateTo('strategic')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">🎯 Strategic</button>
+                    </div>
+                    <div class="mb-4">
+                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider px-3 mb-2 dark:text-gray-300">Functional</h3>
+                        <button onclick="navigateTo('sales')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">💰 Sales</button>
+                        <button onclick="navigateTo('marketing')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">📢 Marketing</button>
+                        <button onclick="navigateTo('supplier')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">🏭 Suppliers</button>
+                        <button onclick="navigateTo('support')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">🎧 Support</button>
+                        <button onclick="navigateTo('financial')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">💵 Financial</button>
+                        <button onclick="navigateTo('operations')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">⚙️ Operations</button>
+                    </div>
+                    <div class="mb-4">
+                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider px-3 mb-2 dark:text-gray-300">Analytics</h3>
+                        <button onclick="navigateTo('dss')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">🔮 DSS Forecast</button>
+                        <button onclick="navigateTo('eis')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">👔 Executive (EIS)</button>
+                    </div>
+                    <div class="mb-4">
+                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider px-3 mb-2 dark:text-gray-300">Manage Data</h3>
+                        <button onclick="navigateTo('leads')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">📋 Leads</button>
+                        <button onclick="navigateTo('suppliers-list')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">🏢 Suppliers</button>
+                        <button onclick="navigateTo('subscriptions')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">📜 Subscriptions</button>
+                        <button onclick="navigateTo('tickets')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">🎫 Tickets</button>
+                        <button onclick="navigateTo('expenses')" class="nav-link w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">💳 Expenses</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Mobile menu button -->
+        <button id="mobileMenuBtn" class="lg:hidden fixed bottom-4 right-4 w-14 h-14 bg-indiamart-blue text-white rounded-full shadow-lg z-50 flex items-center justify-center" onclick="toggleMobileMenu()">☰</button>
+        <div id="mobileMenu" class="hidden fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden" onclick="toggleMobileMenu()">
+            <div class="bg-white dark:bg-black w-64 h-full overflow-y-auto" onclick="event.stopPropagation()">
+                <div class="p-4">
+                    <button onclick="toggleMobileMenu()" class="mb-4 text-gray-600 dark:text-gray-300">✕ Close</button>
+                    <div class="space-y-2">
+                        <button onclick="navigateTo('home'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white font-medium hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">📊 Home</button>
+                        <button onclick="navigateTo('operational'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">⚡ Operational</button>
+                        <button onclick="navigateTo('tactical'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">📈 Tactical</button>
+                        <button onclick="navigateTo('strategic'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">🎯 Strategic</button>
+                        <button onclick="navigateTo('sales'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">💰 Sales</button>
+                        <button onclick="navigateTo('marketing'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">📢 Marketing</button>
+                        <button onclick="navigateTo('supplier'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">🏭 Suppliers</button>
+                        <button onclick="navigateTo('support'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">🎧 Support</button>
+                        <button onclick="navigateTo('financial'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">💵 Financial</button>
+                        <button onclick="navigateTo('operations'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">⚙️ Operations</button>
+                        <button onclick="navigateTo('dss'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">🔮 DSS Forecast</button>
+                        <button onclick="navigateTo('eis'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">👔 Executive</button>
+                        <hr class="my-3">
+                        <button onclick="navigateTo('leads'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">📋 Leads</button>
+                        <button onclick="navigateTo('suppliers-list'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">🏢 Suppliers</button>
+                        <button onclick="navigateTo('subscriptions'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">📜 Subscriptions</button>
+                        <button onclick="navigateTo('tickets'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">🎫 Tickets</button>
+                        <button onclick="navigateTo('expenses'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-700 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200">💳 Expenses</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8" id="mainContent">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Toast notifications -->
+    <div id="toastContainer" class="fixed top-5 right-5 z-50 space-y-2"></div>
+
+    <!-- Confirmation modal -->
+    <div id="confirmModal" class="fixed inset-0 hidden items-center justify-center z-50" aria-hidden="true">
+        <div class="modal-backdrop absolute inset-0"></div>
+        <div class="relative bg-white dark:bg-gray-800 rounded-lg shadow-lg max-w-md w-full p-6 z-10">
+            <h2 class="text-lg font-semibold mb-2" id="confirmModalTitle">Confirm</h2>
+            <p class="text-sm text-gray-700 dark:text-gray-200 mb-4" id="confirmModalMessage"></p>
+            <div class="flex justify-end gap-2">
+                <button id="confirmModalCancel" class="px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600">Cancel</button>
+                <button id="confirmModalConfirm" class="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/mis.js') }}"></script>
+</body>
+</html>

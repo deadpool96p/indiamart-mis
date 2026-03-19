@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IndiaMART MIS</title>
+    <!-- Favicon, meta tags, and global CSS for React app can go here -->
+    <!-- React's build process usually handles injecting its own CSS and JS bundles -->
+</head>
+<body>
+    <script>
+        (function() {
+            const theme = localStorage.getItem('theme') || 'default';
+            if (theme === 'highcontrast') {
+                document.body.classList.add('theme-highcontrast');
+            } else if (theme === 'dark') {
+                document.body.classList.add('dark');
+            }
+            const darkMode = localStorage.getItem('darkMode') === 'true';
+            if (darkMode) {
+                document.body.classList.add('dark');
+            }
+        })();
+    </script>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div> <!-- This is where your React app will mount -->
+    <!-- React scripts will be injected here by the build process, e.g., <script src="/static/js/main.chunk.js"></script> -->
+</body>
+</html>

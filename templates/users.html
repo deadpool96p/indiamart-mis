@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl font-bold">User Management</h1>
+            <p class="text-sm text-gray-600 dark:text-gray-300">Create, edit and remove user accounts. Only admins have access to this page.</p>
+        </div>
+        <a href="{{ url_for('profile') }}" class="self-start px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">My Profile</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="mb-4 p-3 rounded-lg bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200 text-sm">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2">
+            <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
+                <h2 class="text-lg font-semibold mb-4">All Users</h2>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                        <thead class="bg-gray-50 dark:bg-gray-900">
+                            <tr>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Username</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                                <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                            {% for user in users %}
+                                <tr>
+                                    <td class="px-4 py-2 align-top">
+                                        <div class="flex items-center gap-3">
+                                            <img src="{{ url_for('static', filename='images/' + (user.profile_image or 'avatars/default-avatar.svg')) }}" alt="User avatar" class="w-10 h-10 rounded-full border border-gray-200 dark:border-gray-700">
+                                            <div>
+                                                <div class="font-semibold">{{ user.username }}</div>
+                                                <div class="text-xs text-gray-500 dark:text-gray-400">{{ user.id }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-2 align-top">{{ user.full_name or '—' }}</td>
+                                    <td class="px-4 py-2 align-top">
+                                        <form method="POST" class="flex items-center gap-2">
+                                            <input type="hidden" name="action" value="update">
+                                            <input type="hidden" name="user_id" value="{{ user.id }}">
+                                            <select name="role" class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-sm">
+                                                <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Admin</option>
+                                                <option value="manager" {% if user.role == 'manager' %}selected{% endif %}>Manager</option>
+                                                <option value="viewer" {% if user.role == 'viewer' %}selected{% endif %}>Viewer</option>
+                                            </select>
+                                            <button type="submit" class="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">Save</button>
+                                        </form>
+                                    </td>
+                                    <td class="px-4 py-2 align-top">{{ user.department or '—' }}</td>
+                                    <td class="px-4 py-2 align-top text-right">
+                                        {% if user.username != current_user.username %}
+                                        <form method="POST" class="inline-block" onsubmit="return confirmAction(event, 'Delete user {{ user.username }}? This cannot be undone.', () => event.target.submit());">
+                                            <input type="hidden" name="action" value="delete">
+                                            <input type="hidden" name="user_id" value="{{ user.id }}">
+                                            <button type="submit" class="px-3 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 text-sm">Delete</button>
+                                        </form>
+                                        {% else %}
+                                        <span class="text-xs text-gray-500">(You)</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% if not users %}
+                        <div class="mt-4 text-sm text-gray-500">No users found.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
+            <h2 class="text-lg font-semibold mb-4">Create New User</h2>
+            <form method="POST" enctype="multipart/form-data" class="space-y-4">
+                {{ form.hidden_tag() }}
+                <input type="hidden" name="action" value="create">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">Username</label>
+                    {{ form.username(class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none") }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">Password</label>
+                    {{ form.password(class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none") }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">Full Name</label>
+                    {{ form.full_name(class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none") }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">Department</label>
+                    {{ form.department(class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none") }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">Role</label>
+                    <select name="role" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="viewer" selected>Viewer</option>
+                        <option value="manager">Manager</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">Profile Image</label>
+                    {{ form.profile_image(class="w-full text-sm text-gray-700 dark:text-gray-200") }}
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Optional - picture for the user profile.</p>
+                </div>
+                <button type="submit" class="w-full px-4 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Create user</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

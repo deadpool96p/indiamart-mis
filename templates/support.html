@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Customer Support Dashboard</h2>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-header">Avg Resolution Time</div>
+            <div class="card-body"><h3>{{ avg_resolution_hours }} hrs</h3></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">Avg Satisfaction</div>
+            <div class="card-body"><h3>{{ avg_satisfaction }}/5</h3></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Tickets by Status</div>
+            <div class="card-body">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Tickets by Category</div>
+            <div class="card-body">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="status-data" type="application/json">
+{
+    "labels": [{% for status, count in status_counts %}"{{ status }}",{% endfor %}],
+    "values": [{% for status, count in status_counts %}{{ count }},{% endfor %}]
+}
+</script>
+<script id="category-data" type="application/json">
+{
+    "labels": [{% for cat, count in category_counts %}"{{ cat }}",{% endfor %}],
+    "values": [{% for cat, count in category_counts %}{{ count }},{% endfor %}]
+}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const statusData = JSON.parse(document.getElementById('status-data').textContent);
+    new Chart(document.getElementById('statusChart'), {
+        type: 'pie',
+        data: {
+            labels: statusData.labels,
+            datasets: [{
+                data: statusData.values,
+                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
+            }]
+        }
+    });
+    const catData = JSON.parse(document.getElementById('category-data').textContent);
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'bar',
+        data: {
+            labels: catData.labels,
+            datasets: [{
+                label: 'Tickets',
+                data: catData.values,
+                backgroundColor: '#4BC0C0'
+            }]
+        }
+    });
+});
+</script>
+{% endblock %}

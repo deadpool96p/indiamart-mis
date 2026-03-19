@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Financial MIS Dashboard</h2>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">Total Revenue</div>
+            <div class="card-body"><h3>₹{{ total_revenue }}</h3></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-danger mb-3">
+            <div class="card-header">Total Expenses</div>
+            <div class="card-body"><h3>₹{{ total_expenses }}</h3></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-header">Profit / Loss</div>
+            <div class="card-body"><h3>₹{{ profit }}</h3></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Expenses by Category</div>
+            <div class="card-body">
+                <canvas id="expenseChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Revenue vs Expense (6 months)</div>
+            <div class="card-body">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="expense-data" type="application/json">
+{
+    "labels": [{% for cat, amt in expense_by_cat %}"{{ cat }}",{% endfor %}],
+    "values": [{% for cat, amt in expense_by_cat %}{{ amt }},{% endfor %}]
+}
+</script>
+<script id="trend-data" type="application/json">
+{
+    "months": {{ months|tojson|safe }},
+    "revenue": {{ revenue_data|tojson|safe }},
+    "expense": {{ expense_data|tojson|safe }}
+}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const expData = JSON.parse(document.getElementById('expense-data').textContent);
+    new Chart(document.getElementById('expenseChart'), {
+        type: 'doughnut',
+        data: {
+            labels: expData.labels,
+            datasets: [{
+                data: expData.values,
+                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0']
+            }]
+        }
+    });
+    const trendData = JSON.parse(document.getElementById('trend-data').textContent);
+    new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+            labels: trendData.months,
+            datasets: [
+                { label: 'Revenue', data: trendData.revenue, borderColor: 'green', fill: false },
+                { label: 'Expense', data: trendData.expense, borderColor: 'red', fill: false }
+            ]
+        }
+    });
+});
+</script>
+{% endblock %}

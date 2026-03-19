@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Sales MIS Dashboard</h2>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-header">Total Revenue</div>
+            <div class="card-body"><h3>₹{{ total_revenue }}</h3></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Revenue by Region</div>
+            <div class="card-body">
+                <canvas id="regionChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Revenue by Plan</div>
+            <div class="card-body">
+                <canvas id="planChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">Monthly Revenue Trend</div>
+            <div class="card-body">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Store chart data in JSON blocks -->
+<script id="region-data" type="application/json">
+    {
+        "labels": [{% for region, rev in region_revenue %}"{{ region }}",{% endfor %}],
+        "values": [{% for region, rev in region_revenue %}{{ rev }},{% endfor %}]
+    }
+</script>
+<script id="plan-data" type="application/json">
+    {
+        "labels": [{% for plan, rev in plan_revenue %}"{{ plan }}",{% endfor %}],
+        "values": [{% for plan, rev in plan_revenue %}{{ rev }},{% endfor %}]
+    }
+</script>
+<script id="trend-data" type="application/json">
+    {
+        "months": {{ months|tojson|safe }},
+        "revenues": {{ monthly_rev|tojson|safe }}
+    }
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Region chart
+    const regionData = JSON.parse(document.getElementById('region-data').textContent);
+    new Chart(document.getElementById('regionChart'), {
+        type: 'pie',
+        data: {
+            labels: regionData.labels,
+            datasets: [{
+                data: regionData.values,
+                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0']
+            }]
+        }
+    });
+
+    // Plan chart
+    const planData = JSON.parse(document.getElementById('plan-data').textContent);
+    new Chart(document.getElementById('planChart'), {
+        type: 'doughnut',
+        data: {
+            labels: planData.labels,
+            datasets: [{
+                data: planData.values,
+                backgroundColor: ['#FF6384', '#36A2EB']
+            }]
+        }
+    });
+
+    // Trend chart
+    const trendData = JSON.parse(document.getElementById('trend-data').textContent);
+    new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+            labels: trendData.months,
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: trendData.revenues,
+                borderColor: '#36A2EB',
+                fill: false
+            }]
+        }
+    });
+});
+</script>
+{% endblock %}

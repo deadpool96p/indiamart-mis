@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Add New Subscription</h2>
+<div class="row">
+    <div class="col-md-6">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+                {{ form.supplier_id.label(class="form-label") }}
+                {{ form.supplier_id(class="form-control") }}
+            </div>
+            <div class="mb-3">
+                {{ form.plan_type.label(class="form-label") }}
+                {{ form.plan_type(class="form-select") }}
+            </div>
+            <div class="mb-3">
+                {{ form.amount.label(class="form-label") }}
+                {{ form.amount(class="form-control") }}
+            </div>
+            <div class="mb-3">
+                {{ form.start_date.label(class="form-label") }}
+                {{ form.start_date(class="form-control", type="date") }}
+            </div>
+            <div class="mb-3">
+                {{ form.end_date.label(class="form-label") }}
+                {{ form.end_date(class="form-control", type="date") }}
+            </div>
+            <div class="mb-3">
+                {{ form.sales_rep_id.label(class="form-label") }}
+                {{ form.sales_rep_id(class="form-control") }}
+            </div>
+            {{ form.submit(class="btn btn-primary") }}
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base_settings.html" %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Settings</h1>
+
+<div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md mb-6">
+    <h2 class="text-xl font-semibold mb-4">Theme Settings</h2>
+    
+    <div class="flex items-center justify-between mb-4">
+        <label for="darkModeToggle" class="text-gray-700 dark:text-gray-200">Dark Mode</label>
+        <label class="switch">
+            <input type="checkbox" id="darkModeToggle" onchange="window.toggleDarkMode()">
+            <span class="slider round"></span>
+        </label>
+    </div>
+
+    <div class="flex items-center justify-between mb-4">
+        <label for="themeSelector" class="text-gray-700 dark:text-gray-200 mr-2">Color Theme</label>
+        <select id="themeSelector" onchange="window.changeTheme(this.value)"
+                class="p-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-800 dark:text-white">
+            <option value="default">Default</option>
+            <option value="highcontrast">High Contrast</option>
+            <option value="dark">Dark</option>
+        </select>
+    </div>
+</div>
+
+<div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md mb-6">
+    <h2 class="text-xl font-semibold mb-4">Chart Settings</h2>
+    
+    <div class="mb-4">
+        <label for="graphScaleSlider" class="text-gray-700 dark:text-gray-200 block mb-2">
+            Graph Scale: <span id="graphScaleValue">100%</span>
+        </label>
+        <input type="range" id="graphScaleSlider" min="50" max="150" value="100" step="5"
+               oninput="window.updateGraphScale(this.value)"
+               class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700">
+    </div>
+</div>
+
+<div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md mb-6">
+    <h2 class="text-xl font-semibold mb-4">Reset Settings</h2>
+    <button onclick="window.resetSettings()"
+            class="px-4 py-2 bg-red-500 text-white rounded-lg text-sm font-medium hover:bg-red-600">
+        Reset to Defaults
+    </button>
+</div>
+
+<style>
+/* Custom switch for dark mode toggle */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+input:checked + .slider {
+  background-color: #2196F3;
+}
+
+input:focus + .slider {
+  box-shadow: 0 0 1px #2196F3;
+}
+
+input:checked + .slider:before {
+  -webkit-transform: translateX(16px);
+  -ms-transform: translateX(16px);
+  transform: translateX(16px);
+}
+
+/* Rounded sliders */
+.slider.round {
+  border-radius: 24px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+</style>
+{% endblock %}

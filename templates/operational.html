@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Operational Dashboard (Real‑time)</h2>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-header">Leads Today</div>
+            <div class="card-body"><h1>{{ data.leads_today }}</h1></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">Tickets Today</div>
+            <div class="card-body"><h1>{{ data.tickets_today }}</h1></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-header">New Suppliers</div>
+            <div class="card-body"><h1>{{ data.suppliers_today }}</h1></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-header">Active Subs</div>
+            <div class="card-body"><h1>{{ data.active_subs }}</h1></div>
+        </div>
+    </div>
+</div>
+
+<!-- Optional: recent activity table -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">Recent Leads</div>
+            <div class="card-body">
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr><th>Buyer</th><th>Source</th><th>Time</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for lead in recent_leads %}
+                        <tr>
+                            <td>{{ lead.buyer_name }}</td>
+                            <td>{{ lead.source }}</td>
+                            <td>{{ lead.date_generated.strftime('%H:%M') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

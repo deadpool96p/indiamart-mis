@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Add New Support Ticket</h2>
+<div class="row">
+    <div class="col-md-6">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+                {{ form.supplier_id.label(class="form-label") }}
+                {{ form.supplier_id(class="form-control") }}
+            </div>
+            <div class="mb-3">
+                {{ form.buyer_name.label(class="form-label") }}
+                {{ form.buyer_name(class="form-control") }}
+            </div>
+            <div class="mb-3">
+                {{ form.issue_category.label(class="form-label") }}
+                {{ form.issue_category(class="form-select") }}
+            </div>
+            <div class="mb-3">
+                {{ form.status.label(class="form-label") }}
+                {{ form.status(class="form-select") }}
+            </div>
+            <div class="mb-3">
+                {{ form.satisfaction_score.label(class="form-label") }}
+                {{ form.satisfaction_score(class="form-control") }}
+            </div>
+            {{ form.submit(class="btn btn-primary") }}
+        </form>
+    </div>
+</div>
+{% endblock %}

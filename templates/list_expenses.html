@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+    <div>
+        <h2 class="text-2xl font-semibold">All Expenses</h2>
+        <p class="text-sm text-gray-600">Browse expenses with pagination.</p>
+    </div>
+    <div class="flex flex-wrap gap-2 items-center">
+        {% if current_user.is_authenticated and current_user.role != 'viewer' %}
+        <a href="{{ url_for('add_expense') }}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Add New Expense</a>
+        {% endif %}
+        <form method="get" class="flex items-center gap-2">
+            <input type="text" name="q" value="{{ search or '' }}" placeholder="Search expenses..." class="form-control" />
+            <button type="submit" class="btn btn-secondary">Search</button>
+        </form>
+        <input data-filter data-filter-target="#expensesTable" type="text" placeholder="Filter in page..." class="form-control" />
+    </div>
+</div>
+
+{% if expenses %}
+<table id="expensesTable" class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for expense in expenses %}
+        <tr>
+            <td>{{ expense.id }}</td>
+            <td>{{ expense.category }}</td>
+            <td>₹{{ expense.amount }}</td>
+            <td>{{ expense.date.strftime('%Y-%m-%d') }}</td>
+            <td>{{ expense.description }}</td>
+            <td>
+                {% if current_user.is_authenticated and current_user.role != 'viewer' %}
+                <a href="{{ url_for('delete_expense', id=expense.id) }}" class="btn btn-sm btn-danger" onclick="confirmDelete(event, this.href)">
+                    <i class="bi bi-trash"></i> Delete
+                </a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-info">No expenses found. {% if current_user.is_authenticated and current_user.role != 'viewer' %}<a href="{{ url_for('add_expense') }}">Add one now</a>.{% else %}Please contact your administrator.{% endif %}</div>
+{% endif %}
+
+{% if pagination and pagination.pages > 1 %}
+<nav class="mt-4 flex items-center justify-between">
+    <div class="text-sm text-gray-600">Page {{ pagination.page }} of {{ pagination.pages }}</div>
+    <div class="space-x-1">
+        {% if pagination.has_prev %}
+            <a href="?page={{ pagination.prev_num }}&per_page={{ pagination.per_page }}&q={{ search }}" class="btn btn-secondary">Previous</a>
+        {% endif %}
+
+        {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if p %}
+                {% if p == pagination.page %}
+                    <span class="btn btn-primary">{{ p }}</span>
+                {% else %}
+                    <a href="?page={{ p }}&per_page={{ pagination.per_page }}&q={{ search }}" class="btn btn-secondary">{{ p }}</a>
+                {% endif %}
+            {% else %}
+                <span class="px-2">…</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+            <a href="?page={{ pagination.next_num }}&per_page={{ pagination.per_page }}&q={{ search }}" class="btn btn-secondary">Next</a>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}
+
+{% endblock %}

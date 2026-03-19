@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>All Support Tickets</h2>
+{% if current_user.is_authenticated and current_user.role != 'viewer' %}
+<a href="{{ url_for('add_ticket') }}" class="btn btn-primary mb-3"><i class="bi bi-plus-circle"></i> Add New Ticket</a>
+{% endif %}
+<table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Buyer</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Resolved</th>
+            <th>Satisfaction</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ticket in tickets %}
+        <tr>
+            <td>{{ ticket.id }}</td>
+            <td>{{ ticket.buyer_name or 'N/A' }}</td>
+            <td>{{ ticket.issue_category }}</td>
+            <td>{{ ticket.status }}</td>
+            <td>{{ ticket.created_at.strftime('%Y-%m-%d') }}</td>
+            <td>{{ ticket.resolved_at.strftime('%Y-%m-%d') if ticket.resolved_at else 'Not resolved' }}</td>
+            <td>{{ ticket.satisfaction_score if ticket.satisfaction_score else 'N/A' }}</td>
+            <td>
+                {% if current_user.is_authenticated and current_user.role != 'viewer' %}
+                <a href="{{ url_for('delete_ticket', id=ticket.id) }}" class="btn btn-sm btn-danger" onclick="confirmDelete(event, this.href)">
+                    <i class="bi bi-trash"></i> Delete
+                </a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-info">No tickets found. {% if current_user.is_authenticated and current_user.role != 'viewer' %}<a href="{{ url_for('add_ticket') }}">Add one now</a>.{% else %}Please contact your administrator.{% endif %}</div>
+{% endif %}
+
+{% if pagination and pagination.pages > 1 %}
+<nav class="mt-4 flex items-center justify-between">
+    <div class="text-sm text-gray-600">Page {{ pagination.page }} of {{ pagination.pages }}</div>
+    <div class="space-x-1">
+        {% if pagination.has_prev %}
+            <a href="?page={{ pagination.prev_num }}&per_page={{ pagination.per_page }}&q={{ search }}" class="btn btn-secondary">Previous</a>
+        {% endif %}
+
+        {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if p %}
+                {% if p == pagination.page %}
+                    <span class="btn btn-primary">{{ p }}</span>
+                {% else %}
+                    <a href="?page={{ p }}&per_page={{ pagination.per_page }}&q={{ search }}" class="btn btn-secondary">{{ p }}</a>
+                {% endif %}
+            {% else %}
+                <span class="px-2">…</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+            <a href="?page={{ pagination.next_num }}&per_page={{ pagination.per_page }}&q={{ search }}" class="btn btn-secondary">Next</a>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}
+
+{% endblock %}
