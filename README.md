@@ -67,6 +67,10 @@ npm run build
 ## Screenshots
 *(Add screenshots of your application here)*
 
+## GitHub Repository
+This authentic MIS project is maintained and publicly viewable at: 
+👉 [https://github.com/deadpool96p/indiamart-mis](https://github.com/deadpool96p/indiamart-mis)
+
 ## Contributing
 We welcome contributions. Feel free to open issues or submit pull requests with improvements. 
 

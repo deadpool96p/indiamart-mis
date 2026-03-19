@@ -32,3 +32,6 @@ logs/
 *.log
 temp/
 tmp/
+
+# Aider configuration metadata
+.aider*
